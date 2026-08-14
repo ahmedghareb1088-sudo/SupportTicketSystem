@@ -456,7 +456,48 @@ ASP.NET Core Web API
 
 This separation allows the application to maintain clear boundaries between presentation, application logic, domain logic, and infrastructure concerns.
 
----
+# Screenshots
+
+The following screenshots demonstrate the main application workflows and administrative capabilities.
+
+## Authentication
+
+![Login](docs/screenshots/01-login.png)
+
+## Administrator Dashboard
+
+![Administrator Dashboard - Overview](docs/screenshots/02.1-admin-dashboard.png)
+
+![Administrator Dashboard - Detailed View](docs/screenshots/02.2-admin-dashboard.png)
+
+## Ticket Management
+
+![Customer Ticket List](docs/screenshots/03-customer-tickets.png)
+
+![Ticket Details - Overview](docs/screenshots/04.1-ticket-details.png)
+
+![Ticket Details - Assignment and Activity](docs/screenshots/04.2-ticket-details.png)
+
+## User Management
+
+![User Management](docs/screenshots/05-user-management.png)
+
+## Customer Ticket View
+
+![Customer Tickets](docs/screenshots/06-Customer-Tickets.png)
+
+## API Documentation
+
+The REST API is documented using Swagger/OpenAPI.
+
+![Swagger API Documentation](docs/screenshots/07.1-swagger.png)
+
+![Swagger Authentication](docs/screenshots/07.2-swagger.png)
+
+![Swagger Ticket Endpoints](docs/screenshots/07.3-swagger.png)
+
+![Swagger API Operations](docs/screenshots/07.4-swagger.png)
+
 
 # Project Status
 
