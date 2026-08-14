@@ -1,0 +1,150 @@
+<mat-sidenav-container class="layout-container">
+
+  <!-- Sidebar -->
+  <mat-sidenav
+    class="sidenav"
+    mode="side"
+    opened>
+
+    <div class="brand">
+      <div class="brand-icon">
+        <mat-icon>support_agent</mat-icon>
+      </div>
+
+      <div class="brand-text">
+        <span class="brand-title">SupportDesk</span>
+        <span class="brand-subtitle">Ticket Management</span>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <nav class="navigation">
+
+      <div class="navigation-section">
+        <span class="section-title">Workspace</span>
+
+        <a
+          mat-list-item
+          routerLink="/dashboard"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }">
+
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+
+          <span matListItemTitle>Dashboard</span>
+        </a>
+
+      <a
+  mat-list-item
+  routerLink="/tickets"
+  routerLinkActive="active">
+
+  <mat-icon matListItemIcon>confirmation_number</mat-icon>
+
+  <span matListItemTitle>
+    {{ ticketNavigationLabel }}
+  </span>
+
+</a>
+      </div>
+
+      @if (isAdministrator) {
+        <div class="navigation-section">
+
+          <span class="section-title">Administration</span>
+
+          <a
+            mat-list-item
+            routerLink="/users"
+            routerLinkActive="active">
+
+            <mat-icon matListItemIcon>people</mat-icon>
+
+            <span matListItemTitle>Users</span>
+          </a>
+
+        </div>
+      }
+
+    </nav>
+
+    <div class="sidebar-footer">
+
+      <div class="status-indicator">
+        <span class="status-dot"></span>
+        <span>System Online</span>
+      </div>
+
+    </div>
+
+  </mat-sidenav>
+
+
+  <!-- Main Application -->
+  <mat-sidenav-content>
+
+    <!-- Topbar -->
+    <mat-toolbar class="toolbar">
+
+      <div class="toolbar-left">
+
+        <span class="page-title">
+          Support Ticket System
+        </span>
+
+      </div>
+
+      <span class="toolbar-spacer"></span>
+
+      <!-- Current User -->
+      @if (currentUser) {
+
+        <div class="user-info">
+
+          <div class="user-avatar">
+            <mat-icon>person</mat-icon>
+          </div>
+
+          <div class="user-details">
+
+            <span class="user-name">
+              {{ currentUser.fullName }}
+            </span>
+
+            <span class="user-role">
+  {{ roleDisplayName }}
+</span>
+
+          </div>
+
+        </div>
+
+      }
+
+      <!-- Logout -->
+      <button
+        mat-stroked-button
+        type="button"
+        class="logout-button"
+        (click)="logout()">
+
+        <mat-icon>logout</mat-icon>
+
+        <span>Logout</span>
+
+      </button>
+
+    </mat-toolbar>
+
+
+    <!-- Page Content -->
+    <main class="content">
+
+      <router-outlet></router-outlet>
+
+    </main>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

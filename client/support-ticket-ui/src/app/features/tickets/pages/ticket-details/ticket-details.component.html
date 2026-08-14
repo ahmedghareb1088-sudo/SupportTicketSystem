@@ -1,0 +1,1025 @@
+<div class="ticket-details-page">
+
+  <!-- ========================================================= -->
+  <!-- Back -->
+  <!-- ========================================================= -->
+
+  <div class="page-header">
+
+    <button
+      mat-button
+      type="button"
+      (click)="goBack()">
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back to Tickets
+
+    </button>
+
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- Loading -->
+  <!-- ========================================================= -->
+
+  @if (isLoading) {
+
+    <div class="loading-container">
+
+      <mat-spinner diameter="40"></mat-spinner>
+
+      <span>
+        Loading ticket...
+      </span>
+
+    </div>
+
+  }
+
+
+  <!-- ========================================================= -->
+  <!-- Error -->
+  <!-- ========================================================= -->
+
+  @if (errorMessage) {
+
+    <mat-card class="error-card">
+
+      <mat-icon>
+        error_outline
+      </mat-icon>
+
+      <div>
+
+        <strong>
+          Unable to load ticket
+        </strong>
+
+        <p>
+          {{ errorMessage }}
+        </p>
+
+      </div>
+
+    </mat-card>
+
+  }
+
+
+  <!-- ========================================================= -->
+  <!-- Ticket -->
+  <!-- ========================================================= -->
+
+  @if (!isLoading && ticket) {
+
+    <!-- Header -->
+
+    <div class="ticket-header">
+
+      <div>
+
+        <span class="eyebrow">
+          Ticket
+        </span>
+
+        <h1>
+          {{ ticket.title }}
+        </h1>
+
+        <span class="ticket-id">
+          {{ ticket.id }}
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- Main Information -->
+    <!-- ======================================================= -->
+
+    <div class="details-grid">
+
+      <mat-card>
+
+        <mat-card-header>
+
+          <mat-card-title>
+            Ticket Information
+          </mat-card-title>
+
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <div class="description">
+            {{ ticket.description }}
+          </div>
+
+        </mat-card-content>
+
+      </mat-card>
+
+
+      <mat-card>
+
+        <mat-card-header>
+
+          <mat-card-title>
+            Metadata
+          </mat-card-title>
+
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <div class="metadata-row">
+
+            <span>
+              Status
+            </span>
+
+            <strong>
+              {{ ticket.status }}
+            </strong>
+
+          </div>
+
+
+          <div class="metadata-row">
+
+            <span>
+              Priority
+            </span>
+
+            <strong>
+              {{ ticket.priority }}
+            </strong>
+
+          </div>
+
+
+          <div class="metadata-row">
+
+            <span>
+              Created
+            </span>
+
+            <strong>
+              {{ ticket.createdAtUtc | date:'MMM d, y HH:mm' }}
+            </strong>
+
+          </div>
+
+
+          <div class="metadata-row">
+
+            <span>
+              Updated
+            </span>
+
+            <strong>
+
+              @if (ticket.updatedAtUtc) {
+
+                {{ ticket.updatedAtUtc | date:'MMM d, y HH:mm' }}
+
+              } @else {
+
+                Never
+
+              }
+
+            </strong>
+
+          </div>
+
+@if (canAssignTicket) {
+
+  <mat-card class="assignment-card">
+
+    <mat-card-header>
+
+      <mat-card-title>
+        Ticket Assignment
+      </mat-card-title>
+
+      <mat-card-subtitle>
+        Assign this ticket to a support agent
+      </mat-card-subtitle>
+
+    </mat-card-header>
+
+
+    <mat-card-content>
+
+      @if (assignmentErrorMessage) {
+
+        <div class="assignment-error">
+
+          <mat-icon>
+            error_outline
+          </mat-icon>
+
+          {{ assignmentErrorMessage }}
+
+        </div>
+
+      }
+
+
+    @if (ticket.assignedToUserId) {
+
+        <div class="assigned-info">
+
+          <mat-icon>
+            person
+          </mat-icon>
+
+          <span>
+            Assigned Agent:
+        Assigned Agent:
+{{ getAssignedAgentName() }}
+          </span>
+
+        </div>
+
+
+        <button
+          mat-stroked-button
+          color="warn"
+          type="button"
+          (click)="unassignTicket()">
+
+          <mat-icon>
+            person_remove
+          </mat-icon>
+
+          Remove Assignment
+
+        </button>
+
+
+      } @else {
+
+
+        <mat-form-field
+          appearance="outline"
+          class="assignment-field">
+
+          <mat-label>
+            Select Support Agent
+          </mat-label>
+
+
+          <mat-select
+            [(value)]="selectedAgentId"
+            [disabled]="isLoadingAgents">
+
+            @for (agent of agents; track agent.id) {
+
+              <mat-option
+                [value]="agent.id">
+
+                {{ agent.fullName }}
+
+              </mat-option>
+
+            }
+
+          </mat-select>
+
+        </mat-form-field>
+
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="button"
+          [disabled]="
+            !selectedAgentId ||
+            isAssigning
+          "
+          (click)="assignTicket()">
+
+          @if (isAssigning) {
+
+            Assigning...
+
+          } @else {
+
+            <mat-icon>
+              assignment_ind
+            </mat-icon>
+
+            Assign Ticket
+
+          }
+
+        </button>
+
+
+      }
+
+
+    </mat-card-content>
+
+  </mat-card>
+
+}
+        </mat-card-content>
+
+      </mat-card>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- Comments -->
+    <!-- ======================================================= -->
+
+    <mat-card class="comments-card">
+
+      <mat-card-header>
+
+        <mat-card-title>
+          Comments
+        </mat-card-title>
+
+        <mat-card-subtitle>
+          Discussion about this ticket
+        </mat-card-subtitle>
+
+      </mat-card-header>
+
+
+      <mat-card-content>
+
+        <!-- Add Comment -->
+
+        <form
+          class="comment-form"
+          [formGroup]="commentForm"
+          (ngSubmit)="addComment()">
+
+          <mat-form-field appearance="outline">
+
+            <mat-label>
+              Add a comment
+            </mat-label>
+
+            <textarea
+              matInput
+              rows="4"
+              formControlName="content"
+              maxlength="2000"
+              placeholder="Write your comment...">
+            </textarea>
+
+            @if (
+              commentForm.controls.content.touched &&
+              commentForm.controls.content.hasError('required')
+            ) {
+
+              <mat-error>
+                Comment is required.
+              </mat-error>
+
+            }
+
+            @if (
+              commentForm.controls.content.hasError('maxlength')
+            ) {
+
+              <mat-error>
+                Comment cannot exceed 2000 characters.
+              </mat-error>
+
+            }
+
+            <mat-hint align="end">
+              {{ commentForm.controls.content.value.length }}/2000
+            </mat-hint>
+
+          </mat-form-field>
+
+
+          <div class="comment-submit">
+
+            <button
+              mat-flat-button
+              type="submit"
+              [disabled]="isAddingComment">
+
+              @if (isAddingComment) {
+
+                <mat-spinner diameter="18"></mat-spinner>
+
+              } @else {
+
+                <mat-icon>
+                  send
+                </mat-icon>
+
+                Add Comment
+
+              }
+
+            </button>
+
+          </div>
+
+        </form>
+
+
+        <!-- Comments Error -->
+
+        @if (commentsErrorMessage) {
+
+          <div class="comments-error">
+
+            <mat-icon>
+              error_outline
+            </mat-icon>
+
+            {{ commentsErrorMessage }}
+
+          </div>
+
+        }
+
+
+        <!-- Comments Loading -->
+
+        @if (isLoadingComments) {
+
+          <div class="comments-loading">
+
+            <mat-spinner diameter="32"></mat-spinner>
+
+            <span>
+              Loading comments...
+            </span>
+
+          </div>
+
+        }
+
+
+        <!-- Comments -->
+
+        @if (
+          !isLoadingComments &&
+          comments.length > 0
+        ) {
+
+          <div class="comments-list">
+
+            @for (
+              comment of comments;
+              track comment.id
+            ) {
+
+              <div class="comment">
+
+                <div class="comment-avatar">
+
+                  <mat-icon>
+                    person
+                  </mat-icon>
+
+                </div>
+
+
+                <div class="comment-body">
+
+                  <div class="comment-meta">
+
+                    <strong>
+                      {{ comment.authorId }}
+                    </strong>
+
+                    <span>
+                      {{ comment.createdAtUtc | date:'MMM d, y HH:mm' }}
+                    </span>
+
+                  </div>
+
+
+                  <p>
+                    {{ comment.content }}
+                  </p>
+
+
+                  @if (comment.updatedAtUtc) {
+
+                    <small>
+                      Edited
+                    </small>
+
+                  }
+
+                </div>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+
+        <!-- Empty Comments -->
+
+        @if (
+          !isLoadingComments &&
+          comments.length === 0 &&
+          !commentsErrorMessage
+        ) {
+
+          <div class="empty-comments">
+
+            <mat-icon>
+              chat_bubble_outline
+            </mat-icon>
+
+            <p>
+              No comments yet.
+            </p>
+
+          </div>
+
+        }
+
+      </mat-card-content>
+
+    </mat-card>
+
+
+    <!-- ======================================================= -->
+    <!-- Timeline -->
+    <!-- ======================================================= -->
+
+    <mat-card class="timeline-card">
+
+      <mat-card-header>
+
+        <mat-card-title>
+          Timeline
+        </mat-card-title>
+
+        <mat-card-subtitle>
+          Ticket activity history
+        </mat-card-subtitle>
+
+      </mat-card-header>
+
+      <mat-card-content>
+
+        @if (isLoadingActivities) {
+
+          <div class="timeline-loading">
+
+            <mat-spinner diameter="30"></mat-spinner>
+
+            <span>
+              Loading timeline...
+            </span>
+
+          </div>
+
+        }
+
+
+        @if (activitiesErrorMessage) {
+
+          <div class="timeline-error">
+
+            <mat-icon>
+              error_outline
+            </mat-icon>
+
+            {{ activitiesErrorMessage }}
+
+          </div>
+
+        }
+
+
+        @if (
+          !isLoadingActivities &&
+          !activitiesErrorMessage &&
+          activities.length > 0
+        ) {
+
+          <div class="timeline">
+
+            @for (
+              activity of activities;
+              track activity.id
+            ) {
+
+              <div class="timeline-item">
+
+                <div class="timeline-marker">
+
+                  <mat-icon>
+                    {{ getActivityIcon(activity.type) }}
+                  </mat-icon>
+
+                </div>
+
+
+                <div class="timeline-content">
+
+                  <div class="timeline-header">
+
+                    <strong>
+                      {{ getActivityTypeLabel(activity.type) }}
+                    </strong>
+
+                    <span>
+                      {{ activity.createdAtUtc | date:'MMM d, y HH:mm' }}
+                    </span>
+
+                  </div>
+
+
+                  @if (activity.description) {
+
+                    <p>
+                      {{ activity.description }}
+                    </p>
+
+                  }
+
+
+                  <small>
+                    Performed by
+                    {{ activity.performedByUserId }}
+                  </small>
+
+                </div>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+
+        @if (
+          !isLoadingActivities &&
+          !activitiesErrorMessage &&
+          activities.length === 0
+        ) {
+
+          <div class="empty-timeline">
+
+            <mat-icon>
+              history
+            </mat-icon>
+
+            <p>
+              No activity has been recorded yet.
+            </p>
+
+          </div>
+
+        }
+
+      </mat-card-content>
+
+    </mat-card>
+
+
+    <!-- ======================================================= -->
+    <!-- Time Tracking -->
+    <!-- ======================================================= -->
+
+    <mat-card class="time-tracking-card">
+
+      <mat-card-header>
+
+        <mat-card-title>
+          Time Tracking
+        </mat-card-title>
+
+        <mat-card-subtitle>
+          Work logged against this ticket
+        </mat-card-subtitle>
+
+      </mat-card-header>
+
+
+      <mat-card-content>
+
+        <!-- Total -->
+
+        <div class="time-total">
+
+          <div class="time-total-icon">
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+          </div>
+
+
+          <div>
+
+            <span>
+              Total Time
+            </span>
+
+            <strong>
+              {{
+                ticketTimeTotal
+                  ? formatMinutes(ticketTimeTotal.totalMinutes)
+                  : '0m'
+              }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <!-- Add Time -->
+
+        @if (canManageTime) {
+
+          <form
+            class="time-entry-form"
+            [formGroup]="timeEntryForm"
+            (ngSubmit)="addTimeEntry()">
+
+            <div class="time-form-grid">
+
+              <mat-form-field appearance="outline">
+
+                <mat-label>
+                  Work date
+                </mat-label>
+
+                <input
+                  matInput
+                  type="date"
+                  formControlName="workDate">
+
+                @if (
+                  timeEntryForm.controls.workDate.touched &&
+                  timeEntryForm.controls.workDate.hasError('required')
+                ) {
+
+                  <mat-error>
+                    Work date is required.
+                  </mat-error>
+
+                }
+
+              </mat-form-field>
+
+
+              <mat-form-field appearance="outline">
+
+                <mat-label>
+                  Duration (minutes)
+                </mat-label>
+
+                <input
+                  matInput
+                  type="number"
+                  min="1"
+                  max="1440"
+                  formControlName="durationMinutes">
+
+                @if (
+                  timeEntryForm.controls.durationMinutes.hasError('min')
+                ) {
+
+                  <mat-error>
+                    Minimum duration is 1 minute.
+                  </mat-error>
+
+                }
+
+                @if (
+                  timeEntryForm.controls.durationMinutes.hasError('max')
+                ) {
+
+                  <mat-error>
+                    Maximum duration is 1440 minutes.
+                  </mat-error>
+
+                }
+
+              </mat-form-field>
+
+            </div>
+
+
+            <mat-form-field
+              appearance="outline"
+              class="time-description">
+
+              <mat-label>
+                Description
+              </mat-label>
+
+              <textarea
+                matInput
+                rows="3"
+                maxlength="1000"
+                formControlName="description"
+                placeholder="What work was performed?">
+              </textarea>
+
+              <mat-hint align="end">
+                {{ timeEntryForm.controls.description.value.length }}/1000
+              </mat-hint>
+
+            </mat-form-field>
+
+
+            @if (timeEntryFormErrorMessage) {
+
+              <div class="time-entry-error">
+
+                <mat-icon>
+                  error_outline
+                </mat-icon>
+
+                {{ timeEntryFormErrorMessage }}
+
+              </div>
+
+            }
+
+
+            <div class="time-entry-submit">
+
+              <button
+                mat-flat-button
+                type="submit"
+                [disabled]="isAddingTimeEntry">
+
+                @if (isAddingTimeEntry) {
+
+                  <mat-spinner diameter="18"></mat-spinner>
+
+                } @else {
+
+                  <mat-icon>
+                    add
+                  </mat-icon>
+
+                  Log Time
+
+                }
+
+              </button>
+
+            </div>
+
+          </form>
+
+        }
+
+
+        <!-- Loading -->
+
+        @if (isLoadingTimeEntries) {
+
+          <div class="time-loading">
+
+            <mat-spinner diameter="30"></mat-spinner>
+
+            <span>
+              Loading time entries...
+            </span>
+
+          </div>
+
+        }
+
+
+        <!-- Error -->
+
+        @if (timeEntriesErrorMessage) {
+
+          <div class="time-entry-error">
+
+            <mat-icon>
+              error_outline
+            </mat-icon>
+
+            {{ timeEntriesErrorMessage }}
+
+          </div>
+
+        }
+
+
+        <!-- Entries -->
+
+        @if (
+          !isLoadingTimeEntries &&
+          timeEntries.length > 0
+        ) {
+
+          <div class="time-entries">
+
+            @for (
+              entry of timeEntries;
+              track entry.id
+            ) {
+
+              <div class="time-entry">
+
+                <div class="time-entry-icon">
+
+                  <mat-icon>
+                    schedule
+                  </mat-icon>
+
+                </div>
+
+
+                <div class="time-entry-content">
+
+                  <div class="time-entry-header">
+
+                    <strong>
+                      {{ formatMinutes(entry.durationMinutes) }}
+                    </strong>
+
+                    <span>
+                      {{ entry.workDate }}
+                    </span>
+
+                  </div>
+
+
+                  @if (entry.description) {
+
+                    <p>
+                      {{ entry.description }}
+                    </p>
+
+                  }
+
+
+                  <small>
+                    Logged by {{ entry.userId }}
+                  </small>
+
+                </div>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+
+        <!-- Empty -->
+
+        @if (
+          !isLoadingTimeEntries &&
+          timeEntries.length === 0 &&
+          !timeEntriesErrorMessage
+        ) {
+
+          <div class="empty-time">
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+            <p>
+              No time has been logged yet.
+            </p>
+
+          </div>
+
+        }
+
+      </mat-card-content>
+
+    </mat-card>
+
+  }
+
+</div>

@@ -1,0 +1,503 @@
+<div class="tickets-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+      <span class="eyebrow">Support</span>
+
+      <h1>Tickets</h1>
+
+      <p>
+        Search, filter and manage support tickets.
+      </p>
+    </div>
+
+  </div>
+
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+
+    <div class="filters">
+
+      <!-- Search -->
+      <mat-form-field
+        appearance="outline"
+        class="search-field">
+
+        <mat-label>Search tickets</mat-label>
+
+        <input
+          matInput
+          type="text"
+          [(ngModel)]="searchText"
+          (keyup.enter)="search()"
+          placeholder="Search by title">
+
+        <mat-icon matSuffix>
+          search
+        </mat-icon>
+
+      </mat-form-field>
+
+
+      <!-- Status -->
+      <mat-form-field
+        appearance="outline">
+
+        <mat-label>Status</mat-label>
+
+        <mat-select
+          [(ngModel)]="selectedStatus"
+          (selectionChange)="onStatusChange()">
+
+          <mat-option [value]="null">
+            All statuses
+          </mat-option>
+
+          <mat-option [value]="TicketStatus.Open">
+            Open
+          </mat-option>
+
+          <mat-option [value]="TicketStatus.InProgress">
+            In Progress
+          </mat-option>
+
+          <mat-option [value]="TicketStatus.Resolved">
+            Resolved
+          </mat-option>
+
+          <mat-option [value]="TicketStatus.Closed">
+            Closed
+          </mat-option>
+
+        </mat-select>
+
+      </mat-form-field>
+
+
+      <!-- Priority -->
+      <mat-form-field
+        appearance="outline">
+
+        <mat-label>Priority</mat-label>
+
+        <mat-select
+          [(ngModel)]="selectedPriority"
+          (selectionChange)="onPriorityChange()">
+
+          <mat-option [value]="null">
+            All priorities
+          </mat-option>
+
+          <mat-option [value]="TicketPriority.Low">
+            Low
+          </mat-option>
+
+          <mat-option [value]="TicketPriority.Medium">
+            Medium
+          </mat-option>
+
+          <mat-option [value]="TicketPriority.High">
+            High
+          </mat-option>
+
+          <mat-option [value]="TicketPriority.Critical">
+            Critical
+          </mat-option>
+
+        </mat-select>
+
+      </mat-form-field>
+
+
+      <!-- Search Button -->
+      <button
+        mat-flat-button
+        type="button"
+        (click)="search()">
+
+        <mat-icon>search</mat-icon>
+
+        Search
+
+      </button>
+
+
+      <!-- Clear -->
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="clearFilters()">
+
+        Clear
+
+      </button>
+
+    </div>
+
+  </mat-card>
+
+
+  <!-- Error -->
+  @if (errorMessage) {
+
+    <mat-card class="error-card">
+
+      <mat-icon>
+        error_outline
+      </mat-icon>
+
+      <div>
+        <strong>
+          Unable to load tickets
+        </strong>
+
+        <p>
+          {{ errorMessage }}
+        </p>
+      </div>
+
+    </mat-card>
+
+  }
+
+
+  <!-- Loading -->
+  @if (isLoading) {
+
+    <div class="loading-container">
+
+      <mat-spinner diameter="40"></mat-spinner>
+
+      <span>
+        Loading tickets...
+      </span>
+
+    </div>
+
+  }
+
+
+  <!-- Ticket Table -->
+  @if (!isLoading && !errorMessage) {
+
+    <mat-card class="table-card">
+
+      @if (tickets.length > 0) {
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+
+              <tr>
+
+                <th
+                  class="sortable"
+                  (click)="changeSort('title')">
+
+                  <span>
+                    Title
+                  </span>
+
+                  @if (sortBy === 'title') {
+
+                    <mat-icon>
+                      {{ sortDescending ? 'arrow_downward' : 'arrow_upward' }}
+                    </mat-icon>
+
+                  }
+
+                </th>
+
+
+                <th>
+                  Status
+                </th>
+
+
+                <th>
+                  Priority
+                </th>
+
+
+                <th
+                  class="sortable"
+                  (click)="changeSort('createdAt')">
+
+                  <span>
+                    Created
+                  </span>
+
+                  @if (sortBy === 'createdAt') {
+
+                    <mat-icon>
+                      {{ sortDescending ? 'arrow_downward' : 'arrow_upward' }}
+                    </mat-icon>
+
+                  }
+
+                </th>
+
+
+                <th
+                  class="sortable"
+                  (click)="changeSort('updatedAt')">
+
+                  <span>
+                    Updated
+                  </span>
+
+                  @if (sortBy === 'updatedAt') {
+
+                    <mat-icon>
+                      {{ sortDescending ? 'arrow_downward' : 'arrow_upward' }}
+                    </mat-icon>
+
+                  }
+
+                </th>
+
+
+                <th class="actions-column">
+                  Actions
+                </th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              @for (
+                ticket of tickets;
+                track ticket.id
+              ) {
+
+                <tr>
+
+                  <!-- Title -->
+                  <td>
+
+                    <div class="ticket-title">
+
+                      <strong>
+                        {{ ticket.title }}
+                      </strong>
+
+                      <span>
+                        {{ ticket.id }}
+                      </span>
+
+                    </div>
+
+                  </td>
+
+
+                  <!-- Status -->
+                  <td>
+
+                    <span
+                      class="badge"
+                      [class]="getStatusClass(ticket.status)">
+
+                      {{ getStatusLabel(ticket.status) }}
+
+                    </span>
+
+                  </td>
+
+
+                  <!-- Priority -->
+                  <td>
+
+                    <span
+                      class="badge"
+                      [class]="getPriorityClass(ticket.priority)">
+
+                      {{ getPriorityLabel(ticket.priority) }}
+
+                    </span>
+
+                  </td>
+
+
+                  <!-- Created -->
+                  <td>
+
+                    <span class="date">
+
+                      {{ ticket.createdAtUtc | date:'MMM d, y' }}
+
+                    </span>
+
+                    <small>
+
+                      {{ ticket.createdAtUtc | date:'HH:mm' }}
+
+                    </small>
+
+                  </td>
+
+
+                  <!-- Updated -->
+                  <td>
+
+                    @if (ticket.updatedAtUtc) {
+
+                      <span class="date">
+
+                        {{ ticket.updatedAtUtc | date:'MMM d, y' }}
+
+                      </span>
+
+                      <small>
+
+                        {{ ticket.updatedAtUtc | date:'HH:mm' }}
+
+                      </small>
+
+                    } @else {
+
+                      <span class="muted">
+                        Never
+                      </span>
+
+                    }
+
+                  </td>
+
+
+                  <!-- Actions -->
+                  <td class="actions-column">
+
+                   <button
+  mat-icon-button
+  type="button"
+  matTooltip="View ticket"
+  [routerLink]="['/tickets', ticket.id]">
+
+  <mat-icon>
+    visibility
+  </mat-icon>
+
+</button>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <!-- Pagination -->
+        <div class="pagination">
+
+          <div class="pagination-info">
+
+            Showing
+            <strong>{{ firstItemIndex }}</strong>
+            -
+            <strong>{{ lastItemIndex }}</strong>
+            of
+            <strong>{{ totalCount }}</strong>
+
+          </div>
+
+
+          <div class="pagination-controls">
+
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Previous page"
+              [disabled]="currentPage === 1 || isLoading"
+              (click)="goToPage(currentPage - 1)">
+
+              <mat-icon>
+                chevron_left
+              </mat-icon>
+
+            </button>
+
+
+            @for (
+              page of pages;
+              track page
+            ) {
+
+              <button
+                mat-button
+                type="button"
+                [class.current-page]="page === currentPage"
+                (click)="goToPage(page)">
+
+                {{ page }}
+
+              </button>
+
+            }
+
+
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Next page"
+              [disabled]="currentPage === totalPages || isLoading"
+              (click)="goToPage(currentPage + 1)">
+
+              <mat-icon>
+                chevron_right
+              </mat-icon>
+
+            </button>
+
+          </div>
+
+        </div>
+
+      } @else {
+
+        <!-- Empty State -->
+        <div class="empty-state">
+
+          <mat-icon>
+            confirmation_number
+          </mat-icon>
+
+          <h3>
+            No tickets found
+          </h3>
+
+          <p>
+            Try changing your search or filter criteria.
+          </p>
+
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="clearFilters()">
+
+            Clear Filters
+
+          </button>
+
+        </div>
+
+      }
+
+    </mat-card>
+
+  }
+
+</div>
