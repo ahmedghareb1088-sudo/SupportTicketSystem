@@ -1,0 +1,345 @@
+<div class="users-page">
+
+  <div class="page-header">
+
+    <div>
+      <span class="eyebrow">
+        Administration
+      </span>
+
+      <h1>
+        User Management
+      </h1>
+
+      <p>
+        Manage system users, roles, and account access.
+      </p>
+    </div>
+
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="loadUsers()"
+      [disabled]="isLoading">
+
+      <mat-icon>
+        refresh
+      </mat-icon>
+
+      Refresh
+    </button>
+
+  </div>
+
+
+  @if (errorMessage) {
+
+    <mat-card class="error-card">
+
+      <mat-icon>
+        error_outline
+      </mat-icon>
+
+      <span>
+        {{ errorMessage }}
+      </span>
+
+    </mat-card>
+
+  }
+
+
+  @if (isLoading) {
+
+    <mat-card class="loading-card">
+
+      <mat-spinner diameter="36"></mat-spinner>
+
+      <span>
+        Loading users...
+      </span>
+
+    </mat-card>
+
+  }
+
+
+  @if (!isLoading && users.length > 0) {
+
+    <mat-card class="users-card">
+
+      <mat-card-header>
+
+        <mat-card-title>
+          Users
+        </mat-card-title>
+
+        <mat-card-subtitle>
+          {{ users.length }} user{{ users.length === 1 ? '' : 's' }}
+        </mat-card-subtitle>
+
+      </mat-card-header>
+
+
+      <mat-card-content>
+
+        <div class="table-wrapper">
+
+          <table
+            mat-table
+            [dataSource]="users"
+            class="users-table">
+
+
+            <!-- User -->
+
+            <ng-container matColumnDef="user">
+
+              <th
+                mat-header-cell
+                *matHeaderCellDef>
+
+                User
+
+              </th>
+
+              <td
+                mat-cell
+                *matCellDef="let user">
+
+                <div class="user-cell">
+
+                  <div class="avatar">
+                    <mat-icon>
+                      person
+                    </mat-icon>
+                  </div>
+
+                  <div>
+
+                    <strong>
+                      {{ user.fullName }}
+                    </strong>
+
+                    <span>
+                      {{ user.id }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+              </td>
+
+            </ng-container>
+
+
+            <!-- Email -->
+
+            <ng-container matColumnDef="email">
+
+              <th
+                mat-header-cell
+                *matHeaderCellDef>
+
+                Email
+
+              </th>
+
+              <td
+                mat-cell
+                *matCellDef="let user">
+
+                {{ user.email }}
+
+              </td>
+
+            </ng-container>
+
+
+            <!-- Role -->
+
+            <ng-container matColumnDef="role">
+
+              <th
+                mat-header-cell
+                *matHeaderCellDef>
+
+                Role
+
+              </th>
+
+              <td
+                mat-cell
+                *matCellDef="let user">
+
+                <mat-form-field
+                  appearance="outline"
+                  class="role-field">
+
+                  <mat-select
+                    [value]="user.role"
+                    [disabled]="updatingUserId === user.id"
+                    (selectionChange)="
+                      changeRole(user, $event.value)
+                    ">
+
+                    <mat-option
+                      [value]="UserRole.Customer">
+
+                      Customer
+
+                    </mat-option>
+
+                    <mat-option
+                      [value]="UserRole.SupportAgent">
+
+                      Support Agent
+
+                    </mat-option>
+
+                    <mat-option
+                      [value]="UserRole.Administrator">
+
+                      Administrator
+
+                    </mat-option>
+
+                  </mat-select>
+
+                </mat-form-field>
+
+              </td>
+
+            </ng-container>
+
+
+            <!-- Status -->
+
+            <ng-container matColumnDef="status">
+
+              <th
+                mat-header-cell
+                *matHeaderCellDef>
+
+                Status
+
+              </th>
+
+              <td
+                mat-cell
+                *matCellDef="let user">
+
+                @if (user.isActive) {
+
+                  <span class="status active">
+                    Active
+                  </span>
+
+                } @else {
+
+                  <span class="status inactive">
+                    Inactive
+                  </span>
+
+                }
+
+              </td>
+
+            </ng-container>
+
+
+            <!-- Actions -->
+
+            <ng-container matColumnDef="actions">
+
+              <th
+                mat-header-cell
+                *matHeaderCellDef>
+
+                Actions
+
+              </th>
+
+              <td
+                mat-cell
+                *matCellDef="let user">
+
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="
+                    updatingUserId === user.id
+                  "
+                  (click)="toggleActive(user)">
+
+                  @if (updatingUserId === user.id) {
+
+                    <mat-spinner diameter="18"></mat-spinner>
+
+                  } @else {
+
+                    <mat-icon>
+                      {{ user.isActive
+                        ? 'person_off'
+                        : 'person' }}
+                    </mat-icon>
+
+                    {{ user.isActive
+                      ? 'Deactivate'
+                      : 'Activate' }}
+
+                  }
+
+                </button>
+
+              </td>
+
+            </ng-container>
+
+
+            <tr
+              mat-header-row
+              *matHeaderRowDef="displayedColumns">
+            </tr>
+
+            <tr
+              mat-row
+              *matRowDef="
+                let row;
+                columns: displayedColumns
+              ">
+            </tr>
+
+          </table>
+
+        </div>
+
+      </mat-card-content>
+
+    </mat-card>
+
+  }
+
+
+  @if (!isLoading && users.length === 0 && !errorMessage) {
+
+    <mat-card class="empty-card">
+
+      <mat-icon>
+        group_off
+      </mat-icon>
+
+      <h2>
+        No users found
+      </h2>
+
+      <p>
+        There are currently no users to display.
+      </p>
+
+    </mat-card>
+
+  }
+
+</div>

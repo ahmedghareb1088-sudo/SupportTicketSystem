@@ -1,0 +1,545 @@
+<div class="dashboard-page">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+
+    <div>
+      <span class="eyebrow">
+        Dashboard
+      </span>
+
+      <h1>
+        {{ welcomeMessage }}
+      </h1>
+
+      <p>
+        {{ roleTitle }}
+      </p>
+    </div>
+
+  </div>
+
+
+  <!-- Loading -->
+  @if (isLoading) {
+
+    <div class="loading-container">
+
+      <mat-spinner diameter="42"></mat-spinner>
+
+      <p>Loading dashboard...</p>
+
+    </div>
+
+  }
+
+
+  <!-- Error -->
+  @if (!isLoading && errorMessage) {
+
+    <mat-card class="error-card">
+
+      <mat-icon>error_outline</mat-icon>
+
+      <div>
+        <h3>Unable to load dashboard</h3>
+
+        <p>
+          {{ errorMessage }}
+        </p>
+      </div>
+
+    </mat-card>
+
+  }
+
+
+  <!-- Administrator / Agent Dashboard -->
+  @if (!isLoading && !errorMessage && dashboard) {
+
+    <section class="dashboard-section">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Overview</h2>
+
+          <span>
+            Current support ticket activity
+          </span>
+        </div>
+
+      </div>
+
+
+      <!-- Main Statistics -->
+      <div class="statistics-grid">
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>confirmation_number</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Total Tickets
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.totalTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>pending_actions</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Open Tickets
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.openTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>autorenew</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              In Progress
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.inProgressTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>task_alt</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Resolved
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.resolvedTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+      </div>
+
+    </section>
+
+
+    <!-- Additional Statistics -->
+    <section class="dashboard-section">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Ticket Statistics</h2>
+
+          <span>
+            Assignment and priority overview
+          </span>
+        </div>
+
+      </div>
+
+
+      <div class="statistics-grid">
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>lock_open</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Closed Tickets
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.closedTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>priority_high</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Critical Open
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.openCriticalTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>group</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Total Users
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.totalUsers }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>schedule</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Avg. Resolution
+            </span>
+
+            <strong class="stat-value">
+
+              {{ dashboard.averageResolutionTimeHours | number:'1.1-1' }}
+
+              <small>hrs</small>
+
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+      </div>
+
+    </section>
+
+
+    <!-- Assignment Statistics -->
+    <section class="dashboard-section">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Assignment</h2>
+
+          <span>
+            Ticket assignment overview
+          </span>
+        </div>
+
+      </div>
+
+
+      <div class="statistics-grid">
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>person_add</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Assigned
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.ticketStatistics.assignedTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>person_off</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Unassigned
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.ticketStatistics.unassignedTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>warning</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              Critical
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.ticketStatistics.criticalTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+
+        <mat-card class="stat-card">
+
+          <div class="stat-icon">
+            <mat-icon>priority_high</mat-icon>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-label">
+              High Priority
+            </span>
+
+            <strong class="stat-value">
+              {{ dashboard.ticketStatistics.highPriorityTickets }}
+            </strong>
+
+          </div>
+
+        </mat-card>
+
+      </div>
+
+    </section>
+
+
+    <!-- Agent Workload -->
+    @if (isAdministrator) {
+
+      <section class="dashboard-section">
+
+        <div class="section-header">
+
+          <div>
+            <h2>Agent Workload</h2>
+
+            <span>
+              Current workload across support agents
+            </span>
+          </div>
+
+        </div>
+
+
+        <mat-card class="workload-card">
+
+          @if (dashboard.agentWorkload.length === 0) {
+
+            <div class="empty-state">
+
+              <mat-icon>people_outline</mat-icon>
+
+              <p>No agent workload data available.</p>
+
+            </div>
+
+          } @else {
+
+            <div class="workload-list">
+
+              @for (
+                agent of dashboard.agentWorkload;
+                track agent.agentId
+              ) {
+
+                <div class="workload-row">
+
+                  <div class="agent-info">
+
+                    <div class="agent-avatar">
+                      <mat-icon>person</mat-icon>
+                    </div>
+
+                    <div>
+                      <strong>
+                        {{ agent.agentName }}
+                      </strong>
+
+                      <span>
+                        {{ agent.assignedTickets }} assigned
+                      </span>
+                    </div>
+
+                  </div>
+
+
+                  <div class="workload-stats">
+
+                    <span>
+                      Open:
+                      <strong>
+                        {{ agent.openTickets }}
+                      </strong>
+                    </span>
+
+                    <span>
+                      In Progress:
+                      <strong>
+                        {{ agent.inProgressTickets }}
+                      </strong>
+                    </span>
+
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          }
+
+        </mat-card>
+
+      </section>
+
+    }
+
+
+    <!-- Status Chart Data -->
+    <section class="dashboard-section">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Tickets by Status</h2>
+
+          <span>
+            Current ticket distribution
+          </span>
+        </div>
+
+      </div>
+
+
+      <mat-card class="status-card">
+
+        <div class="status-list">
+
+          @for (
+            label of dashboard.ticketsByStatusChart.labels;
+            track label;
+            let i = $index
+          ) {
+
+            <div class="status-row">
+
+              <span class="status-label">
+                {{ label }}
+              </span>
+
+              <strong>
+                {{ dashboard.ticketsByStatusChart.values[i] }}
+              </strong>
+
+            </div>
+
+          }
+
+        </div>
+
+      </mat-card>
+
+    </section>
+
+  }
+
+
+  <!-- Customer Dashboard -->
+  @if (!isLoading && isCustomer) {
+
+    <section class="dashboard-section">
+
+      <mat-card class="empty-card">
+
+        <mat-icon>confirmation_number</mat-icon>
+
+        <h3>My Tickets</h3>
+
+        <p>
+          Your ticket statistics will be available here.
+        </p>
+
+      </mat-card>
+
+    </section>
+
+  }
+
+</div>

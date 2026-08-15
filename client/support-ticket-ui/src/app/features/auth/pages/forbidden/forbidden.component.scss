@@ -1,0 +1,89 @@
+.forbidden-page {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  box-sizing: border-box;
+}
+
+.forbidden-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 40px;
+  box-sizing: border-box;
+  text-align: center;
+  border-radius: 16px;
+  box-shadow:
+    0 10px 30px rgba(31, 41, 55, 0.08),
+    0 2px 8px rgba(31, 41, 55, 0.04);
+}
+
+.forbidden-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.forbidden-icon mat-icon {
+  width: 34px;
+  height: 34px;
+  font-size: 34px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #172033;
+}
+
+p {
+  margin: 12px 0 0;
+  color: #596579;
+  line-height: 1.6;
+}
+
+.secondary-message {
+  font-size: 13px;
+  color: #8993a4;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.actions a {
+  min-height: 42px;
+}
+
+.actions mat-icon {
+  margin-right: 6px;
+}
+
+@media (max-width: 480px) {
+  .forbidden-page {
+    padding: 20px;
+  }
+
+  .forbidden-card {
+    padding: 28px 20px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions a {
+    width: 100%;
+  }
+}
