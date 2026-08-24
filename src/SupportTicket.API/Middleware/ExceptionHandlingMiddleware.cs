@@ -59,6 +59,21 @@ catch (NotFoundException ex)
         "Not Found",
         ex.Message);
 }
+catch (TicketConcurrencyException ex)
+{
+    logger.LogWarning(
+        ex,
+        "Ticket concurrency conflict. Method: {Method}, Path: {Path}, TraceId: {TraceId}",
+        context.Request.Method,
+        context.Request.Path,
+        context.TraceIdentifier);
+
+    await WriteProblemDetailsAsync(
+        context,
+        StatusCodes.Status409Conflict,
+        "Concurrency Conflict",
+        ex.Message);
+}
         catch (UnauthorizedAccessException ex)
         {
             logger.LogWarning(

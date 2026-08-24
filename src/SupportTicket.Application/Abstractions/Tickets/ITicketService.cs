@@ -20,22 +20,25 @@ public interface ITicketService
         TicketPriority priority,
         CancellationToken cancellationToken = default);
 
-    Task AssignAsync(
-        Guid ticketId,
-        Guid userId,
-        CancellationToken cancellationToken = default);
+  Task AssignAsync(
+    Guid ticketId,
+    Guid userId,
+    string rowVersion,
+    CancellationToken cancellationToken = default);
 
     Task UnassignAsync(
         Guid ticketId,
         CancellationToken cancellationToken = default);
 
-    Task ChangePriorityAsync(
-        Guid ticketId,
-        TicketPriority priority,
-        CancellationToken cancellationToken = default);
+   Task ChangePriorityAsync(
+    Guid ticketId,
+    TicketPriority priority,
+    string rowVersion,
+    CancellationToken cancellationToken = default);
 
-    Task ChangeStatusAsync(
-        Guid ticketId,
-        TicketStatus status,
-        CancellationToken cancellationToken = default);
+Task ChangeStatusAsync(
+    Guid ticketId,
+    TicketStatus status,
+    string rowVersion,
+    CancellationToken cancellationToken = default);
 }

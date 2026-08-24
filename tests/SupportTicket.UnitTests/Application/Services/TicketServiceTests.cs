@@ -6,6 +6,8 @@ using SupportTicket.Application.Exceptions;
 using SupportTicket.Application.Services.Tickets;
 using SupportTicket.Domain.Entities;
 using SupportTicket.Domain.Enums;
+using SupportTicket.Application.Abstractions.Notifications;
+using SupportTicket.Application.Abstractions.Notifications.Contracts;
 
 namespace SupportTicket.UnitTests.Application.Services;
 
@@ -15,15 +17,17 @@ public sealed class TicketServiceTests
     private readonly Mock<IUserRepository> _userRepository = new();
     private readonly Mock<ITicketActivityRepository> _activityRepository = new();
     private readonly Mock<ICurrentUserService> _currentUserService = new();
+private readonly Mock<ITicketNotificationService> _ticketNotificationService = new();
 
-    private TicketService CreateService()
-    {
-        return new TicketService(
-            _ticketRepository.Object,
-            _userRepository.Object,
-            _activityRepository.Object,
-            _currentUserService.Object);
-    }
+   private TicketService CreateService()
+{
+    return new TicketService(
+        _ticketRepository.Object,
+        _userRepository.Object,
+        _activityRepository.Object,
+        _currentUserService.Object,
+        _ticketNotificationService.Object);
+}
 
     [Fact]
     public async Task GetByIdAsync_TicketDoesNotExist_ShouldThrowNotFound()
@@ -216,9 +220,10 @@ public async Task AssignAsync_NonAdministrator_ShouldThrowForbidden()
     var service = CreateService();
 
     await Assert.ThrowsAsync<ForbiddenException>(
-        () => service.AssignAsync(
-            ticketId,
-            Guid.NewGuid()));
+       () => service.AssignAsync(
+    ticketId,
+    Guid.NewGuid(),
+    "AAAAAAAAB9E="));
 }
 
 [Fact]
@@ -235,9 +240,10 @@ public async Task AssignAsync_UnauthenticatedUser_ShouldThrowUnauthorized()
     var service = CreateService();
 
     await Assert.ThrowsAsync<UnauthorizedAccessException>(
-        () => service.AssignAsync(
-            Guid.NewGuid(),
-            Guid.NewGuid()));
+       () => service.AssignAsync(
+    Guid.NewGuid(),
+    Guid.NewGuid(),
+    "AAAAAAAAB9E="));
 }
 
 [Fact]
@@ -264,7 +270,10 @@ public async Task AssignAsync_UserDoesNotExist_ShouldThrowInvalidOperation()
     var service = CreateService();
 
     var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-        () => service.AssignAsync(ticket.Id, agentId));
+      () => service.AssignAsync(
+    ticket.Id,
+    agentId,
+    "AAAAAAAAB9E="));
 
     Assert.Equal(
         "The specified user was not found.",
@@ -297,7 +306,10 @@ public async Task AssignAsync_InactiveUser_ShouldThrowInvalidOperation()
     var service = CreateService();
 
     var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-        () => service.AssignAsync(ticket.Id, agent.Id));
+       () => service.AssignAsync(
+    ticket.Id,
+    agent.Id,
+    "AAAAAAAAB9E="));
 
     Assert.Equal(
         "The specified support agent is inactive.",
@@ -333,7 +345,10 @@ public async Task AssignAsync_NonSupportAgent_ShouldThrowInvalidOperation()
     var service = CreateService();
 
     var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-        () => service.AssignAsync(ticket.Id, user.Id));
+       () => service.AssignAsync(
+    ticket.Id,
+    user.Id,
+    "AAAAAAAAB9E="));
 
     Assert.Equal(
         "Tickets can only be assigned to support agents.",
@@ -363,7 +378,10 @@ public async Task AssignAsync_ActiveSupportAgent_ShouldAssignTicket()
 
     var service = CreateService();
 
-    await service.AssignAsync(ticket.Id, agent.Id);
+   await service.AssignAsync(
+    ticket.Id,
+    agent.Id,
+    "AAAAAAAAB9E=");
 
     Assert.Equal(agent.Id, ticket.AssignedToUserId);
 

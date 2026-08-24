@@ -1,4 +1,8 @@
-import { Component, inject } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  inject
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { ActivatedRoute, Router } from '@angular/router';
@@ -21,6 +25,11 @@ import { MatInputModule } from '@angular/material/input';
 import { TicketDetailsService } from '../../../../core/services/ticket-details.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { UserService } from '../../../../core/services/user.service';
+import {
+  TicketSignalRService,
+  TicketCommentNotification,
+  TicketAssignedNotification
+} from '../../../../core/services/ticket-signalr.service';
 import { User } from '../../../../core/models/auth/user.model';
 import { Ticket } from '../../../../core/models/tickets/ticket.model';
 import { Comment } from '../../../../core/models/tickets/comment.model';
@@ -48,7 +57,7 @@ MatFormFieldModule
   templateUrl: './ticket-details.component.html',
   styleUrl: './ticket-details.component.scss'
 })
-export class TicketDetailsComponent {
+export class TicketDetailsComponent implements OnDestroy {
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -57,11 +66,14 @@ export class TicketDetailsComponent {
   private readonly ticketDetailsService =
     inject(TicketDetailsService);
 
-  private readonly authService =
-    inject(AuthService);
+private readonly authService =
+  inject(AuthService);
+
 private readonly userService =
   inject(UserService);
 
+private readonly ticketSignalRService =
+  inject(TicketSignalRService);
 
   // ============================================================
   // Ticket
@@ -94,7 +106,7 @@ assignmentErrorMessage = '';
 
   commentsErrorMessage = '';
 
-
+private removeCommentAddedHandler: (() => void) | null = null;
   readonly commentForm = this.fb.nonNullable.group({
     content: [
       '',
@@ -104,7 +116,8 @@ assignmentErrorMessage = '';
       ]
     ]
   });
-
+private removeTicketAssignedHandler:
+  (() => void) | null = null;
 
   // ============================================================
   // Activities
@@ -195,6 +208,7 @@ this.loadComments(ticketId);
     this.loadActivities(ticketId);
 
     this.loadTimeTracking(ticketId);
+void this.connectToTicketSignalR(ticketId);
   }
 
 
@@ -485,43 +499,64 @@ private loadAgents(): void {
 
 
 assignTicket(): void {
-
   if (!this.ticket || !this.selectedAgentId) {
     return;
   }
 
   this.isAssigning = true;
+  this.assignmentErrorMessage = '';
 
   this.ticketDetailsService.assignTicket(
     this.ticket.id,
-    this.selectedAgentId
-  )
-  .subscribe({
-
+    this.selectedAgentId,
+    this.ticket.rowVersion
+  ).subscribe({
     next: () => {
+      this.ticketDetailsService
+        .getTicket(this.ticket!.id)
+        .subscribe({
+          next: refreshedTicket => {
+            this.ticket = refreshedTicket;
 
-      this.ticket!.assignedToUserId =
-        this.selectedAgentId;
+            this.isAssigning = false;
+          },
+          error: () => {
+            this.assignmentErrorMessage =
+              'Ticket was assigned, but the latest ticket state could not be loaded.';
 
-      this.isAssigning = false;
-
-      this.loadActivities(
-        this.ticket!.id
-      );
+            this.isAssigning = false;
+          }
+        });
     },
+    error: error => {
+      if (error?.status === 409) {
+        this.assignmentErrorMessage =
+          'The ticket was modified by another user. Refreshing the latest version...';
 
-    error: () => {
+        this.ticketDetailsService
+          .getTicket(this.ticket!.id)
+          .subscribe({
+            next: refreshedTicket => {
+              this.ticket = refreshedTicket;
+              this.isAssigning = false;
+            },
+            error: () => {
+              this.assignmentErrorMessage =
+                'The ticket was modified by another user. Please refresh the ticket.';
+              this.isAssigning = false;
+            }
+          });
+
+        return;
+      }
 
       this.assignmentErrorMessage =
         'Unable to assign ticket.';
 
       this.isAssigning = false;
     }
-
   });
 }
-
-
 unassignTicket(): void {
 
   if (!this.ticket) {
@@ -533,14 +568,18 @@ unassignTicket(): void {
     .subscribe({
 
       next: () => {
-
-        this.ticket!.assignedToUserId = null;
-
-        this.loadActivities(
-          this.ticket!.id
-        );
-
+  this.ticketDetailsService
+    .getTicket(this.ticket!.id)
+    .subscribe({
+      next: refreshedTicket => {
+        this.ticket = refreshedTicket;
+      },
+      error: () => {
+        this.assignmentErrorMessage =
+          'Ticket was unassigned, but the latest ticket state could not be loaded.';
       }
+    });
+}
 
     });
 }
@@ -742,7 +781,124 @@ unassignTicket(): void {
       .substring(0, 10);
   }
 
+// ============================================================
+// SignalR
+// ============================================================
 
+private async connectToTicketSignalR(
+  ticketId: string
+): Promise<void> {
+  try {
+    await this.ticketSignalRService.connect();
+
+    this.removeCommentAddedHandler =
+      this.ticketSignalRService.onCommentAdded(
+        notification => {
+          this.handleCommentAdded(notification);
+        }
+      );
+this.removeTicketAssignedHandler =
+  this.ticketSignalRService.onTicketAssigned(
+    notification => {
+      this.handleTicketAssigned(notification);
+    }
+  );
+    await this.ticketSignalRService.joinTicket(ticketId);
+
+    console.info(
+      `Joined SignalR ticket group: ${ticketId}`
+    );
+  } catch (error) {
+    console.error(
+      'Unable to connect to ticket SignalR.',
+      error
+    );
+  }
+}
+
+private handleCommentAdded(
+  notification: TicketCommentNotification
+): void {
+  const currentTicketId =
+    this.route.snapshot.paramMap.get('ticketId');
+
+  if (!currentTicketId) {
+    return;
+  }
+
+  if (notification.ticketId !== currentTicketId) {
+    return;
+  }
+
+  const alreadyExists =
+    this.comments.some(
+      comment => comment.id === notification.commentId
+    );
+
+  if (alreadyExists) {
+    return;
+  }
+
+  const comment: Comment = {
+    id: notification.commentId,
+    ticketId: notification.ticketId,
+    authorId: notification.authorId,
+    content: notification.content,
+    createdAtUtc: notification.createdAtUtc,
+    updatedAtUtc: null
+  };
+
+  this.comments = [
+    ...this.comments,
+    comment
+  ];
+} 
+private handleTicketAssigned(
+  notification: TicketAssignedNotification
+): void {
+  const currentTicketId =
+    this.route.snapshot.paramMap.get('ticketId');
+
+  if (!currentTicketId) {
+    return;
+  }
+
+  if (notification.ticketId !== currentTicketId) {
+    return;
+  }
+
+  this.ticketDetailsService
+    .getTicket(currentTicketId)
+    .subscribe({
+      next: ticket => {
+        this.ticket = ticket;
+      },
+      error: error => {
+        console.error(
+          'Unable to refresh ticket after assignment notification.',
+          error
+        );
+      }
+    });
+}
+ngOnDestroy(): void {
+  const ticketId =
+    this.route.snapshot.paramMap.get('ticketId');
+
+  if (ticketId) {
+    void this.ticketSignalRService.leaveTicket(ticketId);
+  }
+
+  if (this.removeCommentAddedHandler) {
+    this.removeCommentAddedHandler();
+    this.removeCommentAddedHandler = null;
+  }
+if (this.removeTicketAssignedHandler) {
+  this.removeTicketAssignedHandler();
+  this.removeTicketAssignedHandler = null;
+}
+  
+}
   // ============================================================
   // Navigation
   // ============================================================

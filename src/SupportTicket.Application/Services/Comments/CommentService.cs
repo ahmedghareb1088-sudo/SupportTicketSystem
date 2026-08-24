@@ -1,5 +1,7 @@
 using SupportTicket.Application.Abstractions.Comments;
 using SupportTicket.Application.Abstractions.CurrentUser;
+using SupportTicket.Application.Abstractions.Notifications;
+using SupportTicket.Application.Abstractions.Notifications.Contracts;
 using SupportTicket.Application.Abstractions.Persistence.Repositories;
 using SupportTicket.Application.DTOs.Comments;
 using SupportTicket.Application.Exceptions;
@@ -12,7 +14,8 @@ public sealed class CommentService(
     ICommentRepository commentRepository,
     ITicketRepository ticketRepository,
     ITicketActivityRepository activityRepository,
-    ICurrentUserService currentUserService)
+    ICurrentUserService currentUserService,
+    ITicketNotificationService ticketNotificationService)
     : ICommentService
 {
     public async Task<CommentDto> AddAsync(
@@ -47,10 +50,21 @@ public sealed class CommentService(
             activity,
             cancellationToken);
 
-        await commentRepository.SaveChangesAsync(
-            cancellationToken);
+       await commentRepository.SaveChangesAsync(
+    cancellationToken);
 
-        return MapToDto(comment);
+var notification = new TicketCommentNotification(
+    comment.Id,
+    comment.TicketId,
+    comment.AuthorId,
+    comment.Content,
+    comment.CreatedAtUtc);
+
+await ticketNotificationService.NotifyCommentAddedAsync(
+    notification,
+    cancellationToken);
+
+return MapToDto(comment);
     }
 
     public async Task<CommentDto> GetByIdAsync(

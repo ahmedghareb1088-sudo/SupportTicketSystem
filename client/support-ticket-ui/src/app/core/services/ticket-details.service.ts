@@ -69,41 +69,46 @@ getActivities(ticketId: string): Observable<TicketActivity[]> {
     );
   }
 
-  changeStatus(
-    ticketId: string,
-    status: TicketStatus
-  ): Observable<void> {
-    return this.http.put<void>(
-      `${this.apiUrl}/${ticketId}/status`,
-      {
-        status
-      }
-    );
-  }
+ changeStatus(
+  ticketId: string,
+  status: TicketStatus,
+  rowVersion: string
+): Observable<void> {
+  return this.http.put<void>(
+    `${this.apiUrl}/${ticketId}/status`,
+    {
+      status,
+      rowVersion
+    }
+  );
+}
 
   changePriority(
-    ticketId: string,
-    priority: TicketPriority
-  ): Observable<void> {
-    return this.http.put<void>(
-      `${this.apiUrl}/${ticketId}/priority`,
-      {
-        priority
-      }
-    );
-  }
-
-  assignTicket(
-    ticketId: string,
-    userId: string
-  ): Observable<void> {
-    return this.http.put<void>(
-      `${this.apiUrl}/${ticketId}/assignment`,
-      {
-        userId
-      }
-    );
-  }
+  ticketId: string,
+  priority: TicketPriority,
+  rowVersion: string
+): Observable<void> {
+  return this.http.put<void>(
+    `${this.apiUrl}/${ticketId}/priority`,
+    {
+      priority,
+      rowVersion
+    }
+  );
+}
+ assignTicket(
+  ticketId: string,
+  userId: string,
+  rowVersion: string
+): Observable<void> {
+  return this.http.put<void>(
+    `${this.apiUrl}/${ticketId}/assignment`,
+    {
+      userId,
+      rowVersion
+    }
+  );
+}
 
   unassignTicket(
     ticketId: string

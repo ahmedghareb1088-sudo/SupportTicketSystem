@@ -17,9 +17,9 @@ public sealed class UserService(
             cancellationToken);
 
         return users
-            .Select(MapToDto)
-            .ToList();
-    }
+            .Select(MapToDto) // // Maps each User entity to a UserDto
+			.ToList();         // Materializes the mapped results into a List<UserDto>
+	}
 
     public async Task<UserDto> GetByIdAsync(
         Guid userId,

@@ -1,4 +1,6 @@
 namespace SupportTicket.Application.DTOs.Tickets;
 
 public sealed record AssignTicketRequest(
-    Guid UserId);
+    Guid UserId,
+
+	string RowVersion);

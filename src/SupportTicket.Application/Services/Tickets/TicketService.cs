@@ -6,6 +6,8 @@ using SupportTicket.Application.DTOs.Tickets;
 using SupportTicket.Application.Exceptions;
 using SupportTicket.Domain.Entities;
 using SupportTicket.Domain.Enums;
+using SupportTicket.Application.Abstractions.Notifications;
+using SupportTicket.Application.Abstractions.Notifications.Contracts;
 
 namespace SupportTicket.Application.Services.Tickets;
 
@@ -13,7 +15,8 @@ public sealed class TicketService(
     ITicketRepository ticketRepository,
     IUserRepository userRepository,
     ITicketActivityRepository activityRepository,
-    ICurrentUserService currentUserService)
+    ICurrentUserService currentUserService,
+    ITicketNotificationService ticketNotificationService)
     : ITicketService
 {
 	public async Task<TicketDto> GetByIdAsync(
@@ -158,142 +161,211 @@ return MapToDto(ticket);
 	}
 
 	public async Task AssignAsync(
-		Guid ticketId,
-		Guid userId,
-		CancellationToken cancellationToken = default)
-	{
-		if (!currentUserService.IsAuthenticated ||
-			currentUserService.UserId is null)
-		{
-			throw new UnauthorizedAccessException(
-				"Authentication is required.");
-		}
+    Guid ticketId,
+    Guid userId,
+    string rowVersion,
+    CancellationToken cancellationToken = default)
+{
+    if (!currentUserService.IsAuthenticated ||
+        currentUserService.UserId is null)
+    {
+        throw new UnauthorizedAccessException(
+            "Authentication is required.");
+    }
 
-		if (!currentUserService.IsInRole(
-				UserRole.Administrator.ToString()))
-		{
-			throw new ForbiddenException(
-				"Only administrators can assign tickets.");
-		}
+    if (!currentUserService.IsInRole(
+            UserRole.Administrator.ToString()))
+    {
+        throw new ForbiddenException(
+            "Only administrators can assign tickets.");
+    }
 
-		var ticket = await GetTicketAsync(
-			ticketId,
-			cancellationToken);
+    var ticket = await GetTicketAsync(
+        ticketId,
+        cancellationToken);
 
-		var agent = await userRepository.GetByIdAsync(
-			userId,
-			cancellationToken);
+    byte[] originalRowVersion;
 
-		if (agent is null)
-		{
-			throw new InvalidOperationException(
-				"The specified user was not found.");
-		}
+    try
+    {
+        originalRowVersion = Convert.FromBase64String(rowVersion);
+    }
+    catch (FormatException)
+    {
+        throw new ArgumentException(
+            "The ticket RowVersion is invalid.");
+    }
 
-		if (!agent.IsActive)
-		{
-			throw new InvalidOperationException(
-				"The specified support agent is inactive.");
-		}
+    ticketRepository.SetOriginalRowVersion(
+        ticket,
+        originalRowVersion);
 
-		if (agent.Role != UserRole.SupportAgent)
-		{
-			throw new InvalidOperationException(
-				"Tickets can only be assigned to support agents.");
-		}
+    var agent = await userRepository.GetByIdAsync(
+        userId,
+        cancellationToken);
 
-		ticket.AssignTo(agent.Id);
+    if (agent is null)
+    {
+        throw new InvalidOperationException(
+            "The specified user was not found.");
+    }
 
-		await ticketRepository.SaveChangesAsync(
-			cancellationToken);
-	}
+    if (!agent.IsActive)
+    {
+        throw new InvalidOperationException(
+            "The specified support agent is inactive.");
+    }
 
-	public async Task UnassignAsync(
-		Guid ticketId,
-		CancellationToken cancellationToken = default)
-	{
-		if (!currentUserService.IsAuthenticated ||
-			currentUserService.UserId is null)
-		{
-			throw new UnauthorizedAccessException(
-				"Authentication is required.");
-		}
+    if (agent.Role != UserRole.SupportAgent)
+    {
+        throw new InvalidOperationException(
+            "Tickets can only be assigned to support agents.");
+    }
 
-		if (!currentUserService.IsInRole(
-				UserRole.Administrator.ToString()))
-		{
-			throw new ForbiddenException(
-				"Only administrators can unassign tickets.");
-		}
-
-		var ticket = await GetTicketAsync(
-			ticketId,
-			cancellationToken);
-
-		ticket.Unassign();
-
-		await ticketRepository.SaveChangesAsync(
-			cancellationToken);
-	}
-
-	public async Task ChangePriorityAsync(
-		Guid ticketId,
-		TicketPriority priority,
-		CancellationToken cancellationToken = default)
-	{
-		var ticket = await GetTicketAsync(
-			ticketId,
-			cancellationToken);
-
-		var oldPriority = ticket.Priority;
-
-ticket.ChangePriority(priority);
-
-var activity = new TicketActivity(
-    ticket.Id,
-    currentUserService.UserId!.Value,
-    TicketActivityType.PriorityChanged,
-    $"Priority changed from {oldPriority} to {priority}.");
-
-await activityRepository.AddAsync(
-    activity,
-    cancellationToken);
+   ticket.AssignTo(agent.Id);
 
 await ticketRepository.SaveChangesAsync(
     cancellationToken);
-	}
+
+await ticketNotificationService.NotifyTicketAssignedAsync(
+    new TicketAssignedNotification(
+        ticket.Id,
+        agent.Id),
+    cancellationToken);
+}
+public async Task UnassignAsync(
+    Guid ticketId,
+    CancellationToken cancellationToken = default)
+{
+    if (!currentUserService.IsAuthenticated ||
+        currentUserService.UserId is null)
+    {
+        throw new UnauthorizedAccessException(
+            "Authentication is required.");
+    }
+
+    if (!currentUserService.IsInRole(
+            UserRole.Administrator.ToString()))
+    {
+        throw new ForbiddenException(
+            "Only administrators can unassign tickets.");
+    }
+
+    var ticket = await GetTicketAsync(
+        ticketId,
+        cancellationToken);
+
+var previousAssignedToUserId =
+    ticket.AssignedToUserId;
+
+if (previousAssignedToUserId is null)
+{
+    return;
+}
+
+ticket.Unassign();
+
+await ticketRepository.SaveChangesAsync(
+    cancellationToken);
+
+await ticketNotificationService.NotifyTicketUnassignedAsync(
+    new TicketUnassignedNotification(
+        ticket.Id,
+        previousAssignedToUserId.Value),
+    cancellationToken);
+}
+	public async Task ChangePriorityAsync(
+    Guid ticketId,
+    TicketPriority priority,
+    string rowVersion,
+    CancellationToken cancellationToken = default)
+{
+    var ticket = await GetTicketAsync(
+        ticketId,
+        cancellationToken);
+
+    byte[] originalRowVersion;
+
+    try
+    {
+        originalRowVersion = Convert.FromBase64String(rowVersion);
+    }
+    catch (FormatException)
+    {
+        throw new ArgumentException(
+            "The ticket RowVersion is invalid.");
+    }
+
+    ticketRepository.SetOriginalRowVersion(
+        ticket,
+        originalRowVersion);
+
+    var oldPriority = ticket.Priority;
+
+    ticket.ChangePriority(priority);
+
+    var activity = new TicketActivity(
+        ticket.Id,
+        currentUserService.UserId!.Value,
+        TicketActivityType.PriorityChanged,
+        $"Priority changed from {oldPriority} to {priority}.");
+
+    await activityRepository.AddAsync(
+        activity,
+        cancellationToken);
+
+    await ticketRepository.SaveChangesAsync(
+        cancellationToken);
+}
 
 	public async Task ChangeStatusAsync(
-		Guid ticketId,
-		TicketStatus status,
-		CancellationToken cancellationToken = default)
-	{
-		var ticket = await GetTicketAsync(
-			ticketId,
-			cancellationToken);
+    Guid ticketId,
+    TicketStatus status,
+    string rowVersion,
+    CancellationToken cancellationToken = default)
+{
+    var ticket = await GetTicketAsync(
+        ticketId,
+        cancellationToken);
 
-		var oldStatus = ticket.Status;
+    byte[] originalRowVersion;
 
-ticket.ChangeStatus(status);
+    try
+    {
+        originalRowVersion = Convert.FromBase64String(rowVersion);
+    }
+    catch (FormatException)
+    {
+        throw new ArgumentException(
+            "The ticket RowVersion is invalid.");
+    }
 
-var activityType =
-    status == TicketStatus.Closed
-        ? TicketActivityType.Closed
-        : TicketActivityType.StatusChanged;
+    ticketRepository.SetOriginalRowVersion(
+        ticket,
+        originalRowVersion);
 
-var activity = new TicketActivity(
-    ticket.Id,
-    currentUserService.UserId!.Value,
-    activityType,
-    $"Status changed from {oldStatus} to {status}.");
+    var oldStatus = ticket.Status;
 
-await activityRepository.AddAsync(
-    activity,
-    cancellationToken);
+    ticket.ChangeStatus(status);
 
-await ticketRepository.SaveChangesAsync(
-    cancellationToken);
-	}
+    var activityType =
+        status == TicketStatus.Closed
+            ? TicketActivityType.Closed
+            : TicketActivityType.StatusChanged;
+
+    var activity = new TicketActivity(
+        ticket.Id,
+        currentUserService.UserId!.Value,
+        activityType,
+        $"Status changed from {oldStatus} to {status}.");
+
+    await activityRepository.AddAsync(
+        activity,
+        cancellationToken);
+
+    await ticketRepository.SaveChangesAsync(
+        cancellationToken);
+}
 
 	private async Task<Ticket> GetTicketAsync(
 		Guid ticketId,
@@ -325,6 +397,7 @@ if (ticket is null)
 			ticket.ResolvedAtUtc,
 			ticket.ClosedAtUtc,
 			ticket.CreatedAtUtc,
-			ticket.UpdatedAtUtc);
+			ticket.UpdatedAtUtc,
+			Convert.ToBase64String(ticket.RowVersion));
 	}
 }

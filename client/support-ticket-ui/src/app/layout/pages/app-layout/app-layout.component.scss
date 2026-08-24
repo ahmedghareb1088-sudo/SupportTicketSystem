@@ -1,133 +1,241 @@
+/* ============================================================
+   SupportDesk - Modern Helpdesk Application Layout
+   ============================================================ */
+
 .layout-container {
   height: 100vh;
-  background: #f5f7fa;
+  background: var(--sd-background);
 }
 
+/* ============================================================
+   Sidebar
+   ============================================================ */
+
 .sidenav {
-  width: 260px;
-  border-right: 1px solid #e5e7eb;
-  background: #ffffff;
+  width: var(--sd-sidebar-width);
+  border: 0;
+  background: #111827;
+  color: #ffffff;
+  box-shadow: 4px 0 18px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
 }
+
+/* ============================================================
+   Brand
+   ============================================================ */
 
 .brand {
   min-height: 82px;
   padding: 18px 20px;
+
   display: flex;
   align-items: center;
   gap: 12px;
+
   box-sizing: border-box;
 }
 
 .brand-icon {
   width: 42px;
   height: 42px;
-  border-radius: 10px;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #1976d2;
+
+  flex: 0 0 42px;
+
+  border-radius: 10px;
+
+  background: #4f46e5;
   color: #ffffff;
+
+  box-shadow:
+    0 6px 16px rgba(79, 70, 229, 0.35);
 }
 
 .brand-icon mat-icon {
-  font-size: 24px;
   width: 24px;
   height: 24px;
+
+  font-size: 24px;
 }
 
 .brand-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .brand-title {
+  color: #ffffff;
+
   font-size: 17px;
   font-weight: 700;
-  color: #172033;
   letter-spacing: -0.2px;
 }
 
 .brand-subtitle {
+  color: #9ca3af;
+
   font-size: 11px;
-  color: #7a8499;
+  font-weight: 400;
 }
 
+/* ============================================================
+   Divider
+   ============================================================ */
+
+.sidenav mat-divider {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ============================================================
+   Navigation
+   ============================================================ */
+
 .navigation {
-  padding: 18px 12px;
+  padding: 20px 12px;
 }
 
 .navigation-section {
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 .section-title {
   display: block;
-  padding: 0 12px 8px;
-  font-size: 11px;
+
+  padding: 0 12px 9px;
+
+  color: #6b7280;
+
+  font-size: 10px;
   font-weight: 700;
+
   text-transform: uppercase;
-  letter-spacing: 0.7px;
-  color: #929bad;
+  letter-spacing: 0.09em;
 }
 
+/* Navigation items */
+
 .navigation a {
+  min-height: 44px;
+
   margin-bottom: 4px;
+
   border-radius: 8px;
-  color: #4b5567;
+
+  color: #cbd5e1;
+
   transition:
     background-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.navigation a mat-icon {
+  color: #94a3b8;
+
+  transition: color 0.15s ease;
 }
 
 .navigation a:hover {
-  background: #f1f5f9;
-  color: #1976d2;
+  background: #1f2937;
+  color: #ffffff;
 }
 
+.navigation a:hover mat-icon {
+  color: #c7d2fe;
+}
+
+/* Active */
+
 .navigation a.active {
-  background: #e8f1fb;
-  color: #1976d2;
+  background: #312e81;
+  color: #ffffff;
+
   font-weight: 600;
+
+  box-shadow:
+    inset 3px 0 0 #818cf8;
 }
 
 .navigation a.active mat-icon {
-  color: #1976d2;
+  color: #a5b4fc;
 }
+
+/* ============================================================
+   Sidebar Footer
+   ============================================================ */
 
 .sidebar-footer {
   position: absolute;
+
   left: 0;
   right: 0;
   bottom: 0;
+
   padding: 16px 20px;
-  border-top: 1px solid #edf0f4;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  background: #111827;
 }
 
 .status-indicator {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+
+  color: #9ca3af;
+
   font-size: 12px;
-  color: #687386;
 }
 
 .status-dot {
   width: 8px;
   height: 8px;
+
+  flex: 0 0 8px;
+
   border-radius: 50%;
+
   background: #22c55e;
+
+  box-shadow:
+    0 0 0 3px rgba(34, 197, 94, 0.12);
 }
 
+/* ============================================================
+   Main Content Area
+   ============================================================ */
+
+mat-sidenav-content {
+  background: var(--sd-background);
+}
+
+/* ============================================================
+   Topbar
+   ============================================================ */
+
 .toolbar {
-  height: 64px;
-  padding: 0 24px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
-  box-shadow: none;
+  height: var(--sd-toolbar-height);
+
+  padding: 0 28px;
+
+  background: rgba(255, 255, 255, 0.96);
+
+  border-bottom: 1px solid var(--sd-border);
+
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.03);
+
   position: sticky;
   top: 0;
+
   z-index: 10;
+
+  backdrop-filter: blur(8px);
 }
 
 .toolbar-left {
@@ -136,70 +244,156 @@
 }
 
 .page-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #172033;
+  color: var(--sd-text-primary);
+
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
 }
 
 .toolbar-spacer {
   flex: 1;
 }
 
+/* ============================================================
+   Current User
+   ============================================================ */
+
 .user-info {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-right: 18px;
+
+  margin-right: 16px;
 }
 
 .user-avatar {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #e8f1fb;
-  color: #1976d2;
+
+  border-radius: 10px;
+
+  background: var(--sd-primary-soft);
+  color: var(--sd-primary);
 }
 
 .user-avatar mat-icon {
-  font-size: 20px;
   width: 20px;
   height: 20px;
+
+  font-size: 20px;
 }
 
 .user-details {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .user-name {
+  color: var(--sd-text-primary);
+
   font-size: 13px;
   font-weight: 600;
-  color: #263044;
 }
 
 .user-role {
+  color: var(--sd-text-muted);
+
   font-size: 11px;
-  color: #7a8499;
 }
+
+/* ============================================================
+   Logout
+   ============================================================ */
 
 .logout-button {
   min-width: 0;
   height: 38px;
+
+  padding: 0 13px;
+
   border-radius: 8px;
+
+  color: var(--sd-text-secondary);
+  border-color: var(--sd-border);
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.logout-button:hover {
+  background: var(--sd-danger-soft);
+  border-color: var(--sd-danger-border);
+  color: var(--sd-danger);
 }
 
 .logout-button mat-icon {
   margin-right: 6px;
+
   font-size: 18px;
 }
 
+/* ============================================================
+   Page Content
+   ============================================================ */
+
 .content {
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - var(--sd-toolbar-height));
+
   padding: 28px;
+
   box-sizing: border-box;
-  background: #f5f7fa;
+
+  background: var(--sd-background);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 900px) {
+  .sidenav {
+    width: 230px;
+  }
+
+  .toolbar {
+    padding: 0 20px;
+  }
+
+  .content {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .user-details {
+    display: none;
+  }
+
+  .user-info {
+    margin-right: 8px;
+  }
+
+  .logout-button span {
+    display: none;
+  }
+
+  .logout-button mat-icon {
+    margin-right: 0;
+  }
+
+  .toolbar {
+    padding: 0 14px;
+  }
+
+  .content {
+    padding: 14px;
+  }
 }

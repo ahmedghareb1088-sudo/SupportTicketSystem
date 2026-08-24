@@ -1,4 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnDestroy,
+  OnInit
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,6 +21,7 @@ import { Ticket } from '../../../../core/models/tickets/ticket.model';
 import { TicketQueryParameters } from '../../../../core/models/tickets/ticket-query-parameters.model';
 import { TicketStatus } from '../../../../core/models/tickets/ticket-status.enum';
 import { TicketPriority } from '../../../../core/models/tickets/ticket-priority.enum';
+import { TicketSignalRService } from '../../../../core/services/ticket-signalr.service';
 
 @Component({
   selector: 'app-ticket-list',
@@ -36,9 +42,12 @@ import { TicketPriority } from '../../../../core/models/tickets/ticket-priority.
   templateUrl: './ticket-list.component.html',
   styleUrl: './ticket-list.component.scss'
 })
-export class TicketListComponent implements OnInit {
+export class TicketListComponent implements OnInit, OnDestroy {
   private readonly ticketService = inject(TicketService);
+  private readonly ticketSignalRService = inject(TicketSignalRService);
 
+  private removeTicketAssignedHandler: (() => void) | null = null;
+private removeTicketUnassignedHandler: (() => void) | null = null;
   readonly TicketStatus = TicketStatus;
   readonly TicketPriority = TicketPriority;
 
@@ -60,9 +69,40 @@ export class TicketListComponent implements OnInit {
   isLoading = false;
   errorMessage = '';
 
-  ngOnInit(): void {
-    this.loadTickets();
+ async ngOnInit(): Promise<void> {
+  this.removeTicketAssignedHandler =
+    this.ticketSignalRService.onTicketAssigned(
+      notification => {
+        console.info(
+          'Ticket assignment received:',
+          notification
+        );
+
+        this.loadTickets();
+      }
+    );
+this.removeTicketUnassignedHandler =
+  this.ticketSignalRService.onTicketUnassigned(
+    notification => {
+      console.info(
+        'Ticket unassignment received:',
+        notification
+      );
+
+      this.loadTickets();
+    }
+  );
+  try {
+    await this.ticketSignalRService.connect();
+  } catch (error) {
+    console.error(
+      'Unable to connect to ticket SignalR.',
+      error
+    );
   }
+
+  this.loadTickets();
+}
 
   loadTickets(): void {
     this.isLoading = true;
@@ -253,4 +293,15 @@ export class TicketListComponent implements OnInit {
         return '';
     }
   }
+ngOnDestroy(): void {
+  if (this.removeTicketAssignedHandler) {
+    this.removeTicketAssignedHandler();
+    this.removeTicketAssignedHandler = null;
+  }
+
+if (this.removeTicketUnassignedHandler) {
+  this.removeTicketUnassignedHandler();
+  this.removeTicketUnassignedHandler = null;
+}
+}
 }

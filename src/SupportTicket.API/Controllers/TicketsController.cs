@@ -4,10 +4,12 @@ using SupportTicket.Application.Abstractions.Tickets;
 using SupportTicket.Application.DTOs.Tickets;
 using SupportTicket.Application.DTOs.Common;
 namespace SupportTicket.API.Controllers;
+using Microsoft.AspNetCore.RateLimiting;
 
 [ApiController]
 [Route("api/tickets")]
 [Authorize]
+[EnableRateLimiting("General")]
 public sealed class TicketsController(
     ITicketService ticketService)
     : ControllerBase
@@ -64,9 +66,10 @@ public async Task<IActionResult> Assign(
     CancellationToken cancellationToken)
 {
     await ticketService.AssignAsync(
-        ticketId,
-        request.UserId,
-        cancellationToken);
+    ticketId,
+    request.UserId,
+    request.RowVersion,
+    cancellationToken);
 
     return NoContent();
 }
@@ -91,25 +94,27 @@ public async Task<IActionResult> Unassign(
         CancellationToken cancellationToken)
     {
         await ticketService.ChangePriorityAsync(
-            ticketId,
-            request.Priority,
-            cancellationToken);
+    ticketId,
+    request.Priority,
+    request.RowVersion,
+    cancellationToken);
 
         return NoContent();
     }
 
-    [HttpPut("{ticketId:guid}/status")]
-	[Authorize(Policy = "AdminOrAgent")]
-	public async Task<IActionResult> ChangeStatus(
-        Guid ticketId,
-        [FromBody] ChangeTicketStatusRequest request,
-        CancellationToken cancellationToken)
-    {
-        await ticketService.ChangeStatusAsync(
-            ticketId,
-            request.Status,
-            cancellationToken);
+ [HttpPut("{ticketId:guid}/status")]
+[Authorize(Policy = "AdminOrAgent")]
+public async Task<IActionResult> ChangeStatus(
+    Guid ticketId,
+    [FromBody] ChangeTicketStatusRequest request,
+    CancellationToken cancellationToken)
+{
+    await ticketService.ChangeStatusAsync(
+        ticketId,
+        request.Status,
+        request.RowVersion,
+        cancellationToken);
 
-        return NoContent();
-    }
+    return NoContent();
+}
 }

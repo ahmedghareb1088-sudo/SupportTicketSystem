@@ -3,6 +3,7 @@ using SupportTicket.Application.Abstractions.Persistence.Repositories;
 using SupportTicket.Application.DTOs.Tickets;
 using SupportTicket.Domain.Entities;
 using SupportTicket.Infrastructure.Persistence;
+using SupportTicket.Application.Exceptions;
 
 namespace SupportTicket.Infrastructure.Repositories;
 
@@ -113,13 +114,27 @@ if (supportAgentUserId.HasValue)
             ticket,
             cancellationToken);
     }
-
-    public Task SaveChangesAsync(
-        CancellationToken cancellationToken = default)
+public void SetOriginalRowVersion(
+    Ticket ticket,
+    byte[] rowVersion)
+{
+    context.Entry(ticket)
+        .Property(x => x.RowVersion)
+        .OriginalValue = rowVersion;
+}
+   public async Task SaveChangesAsync(
+    CancellationToken cancellationToken = default)
+{
+    try
     {
-        return context.SaveChangesAsync(
+        await context.SaveChangesAsync(
             cancellationToken);
     }
+    catch (DbUpdateConcurrencyException)
+    {
+        throw new TicketConcurrencyException();
+    }
+}
 public Task<(IReadOnlyList<Ticket> Items, int TotalCount)> GetPagedAsync(
     TicketQueryParameters parameters,
     Guid? customerUserId = null,

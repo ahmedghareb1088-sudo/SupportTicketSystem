@@ -33,6 +33,10 @@ public sealed class TicketConfiguration
         builder.Property(x => x.CreatedByUserId)
             .IsRequired();
 
+builder.Property(x => x.RowVersion)
+    .IsRowVersion()
+    .IsConcurrencyToken();
+
         builder.Property(x => x.CreatedAtUtc)
             .IsRequired();
 

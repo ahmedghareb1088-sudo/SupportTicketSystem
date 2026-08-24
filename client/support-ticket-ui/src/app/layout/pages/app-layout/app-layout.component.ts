@@ -1,11 +1,15 @@
-import { Component, inject } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit
+} from '@angular/core';
 import {
   Router,
   RouterLink,
   RouterLinkActive,
   RouterOutlet
 } from '@angular/router';
-
+import { TicketSignalRService } from '../../../core/services/ticket-signalr.service';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
@@ -33,9 +37,11 @@ import { UserRole } from '../../../core/models/auth/user-role.enum';
   templateUrl: './app-layout.component.html',
   styleUrl: './app-layout.component.scss'
 })
-export class AppLayoutComponent {
+export class AppLayoutComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly ticketSignalRService =
+    inject(TicketSignalRService);
 
   readonly UserRole = UserRole;
 
@@ -83,7 +89,20 @@ export class AppLayoutComponent {
         return 'Tickets';
     }
   }
+  async ngOnInit(): Promise<void> {
+    try {
+      await this.ticketSignalRService.connect();
 
+      console.info(
+        'Application-level Ticket SignalR connected.'
+      );
+    } catch (error) {
+      console.error(
+        'Unable to connect to Ticket SignalR.',
+        error
+      );
+    }
+  }
   logout(): void {
     this.authService.logout().subscribe({
       next: () => {

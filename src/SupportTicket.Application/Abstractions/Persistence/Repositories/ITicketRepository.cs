@@ -24,6 +24,10 @@ public interface ITicketRepository
         Ticket ticket,
         CancellationToken cancellationToken = default);
 
+    void SetOriginalRowVersion(
+        Ticket ticket,
+        byte[] rowVersion);
+
     Task SaveChangesAsync(
         CancellationToken cancellationToken = default);
 }

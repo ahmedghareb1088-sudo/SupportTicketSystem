@@ -56,7 +56,7 @@ public sealed class Ticket : BaseEntity
     public DateTime? ResolvedAtUtc { get; private set; }
 
     public DateTime? ClosedAtUtc { get; private set; }
-
+public byte[] RowVersion { get; private set; } = [];
     public IReadOnlyCollection<Comment> Comments => _comments.AsReadOnly();
 
     public IReadOnlyCollection<TicketActivity> Activities => _activities.AsReadOnly();

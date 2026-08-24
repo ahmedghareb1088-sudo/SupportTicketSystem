@@ -1,23 +1,46 @@
 <div class="tickets-page">
 
-  <!-- Page Header -->
-  <div class="page-header">
+  <!-- Header -->
+  <header class="page-header">
 
-    <div>
-      <span class="eyebrow">Support</span>
+    <div class="header-content">
+      <div class="eyebrow">
+        <mat-icon>confirmation_number</mat-icon>
+        Support Workspace
+      </div>
 
       <h1>Tickets</h1>
 
       <p>
-        Search, filter and manage support tickets.
+        Search, filter and manage support requests from one place.
       </p>
     </div>
 
-  </div>
+    @if (!isLoading && totalCount > 0) {
+      <div class="header-summary">
+        <span class="summary-value">{{ totalCount }}</span>
+        <span class="summary-label">
+          {{ totalCount === 1 ? 'ticket' : 'tickets' }}
+        </span>
+      </div>
+    }
+
+  </header>
 
 
   <!-- Filters -->
   <mat-card class="filters-card">
+
+    <div class="filters-header">
+      <div class="filters-title">
+        <mat-icon>tune</mat-icon>
+
+        <div>
+          <strong>Ticket Filters</strong>
+          <span>Refine your ticket list</span>
+        </div>
+      </div>
+    </div>
 
     <div class="filters">
 
@@ -33,9 +56,9 @@
           type="text"
           [(ngModel)]="searchText"
           (keyup.enter)="search()"
-          placeholder="Search by title">
+          placeholder="Search by ticket title">
 
-        <mat-icon matSuffix>
+        <mat-icon matPrefix>
           search
         </mat-icon>
 
@@ -43,8 +66,7 @@
 
 
       <!-- Status -->
-      <mat-form-field
-        appearance="outline">
+      <mat-form-field appearance="outline">
 
         <mat-label>Status</mat-label>
 
@@ -78,8 +100,7 @@
 
 
       <!-- Priority -->
-      <mat-form-field
-        appearance="outline">
+      <mat-form-field appearance="outline">
 
         <mat-label>Priority</mat-label>
 
@@ -112,28 +133,29 @@
       </mat-form-field>
 
 
-      <!-- Search Button -->
-      <button
-        mat-flat-button
-        type="button"
-        (click)="search()">
+      <div class="filter-actions">
 
-        <mat-icon>search</mat-icon>
+        <button
+          mat-flat-button
+          type="button"
+          (click)="search()">
 
-        Search
+          <mat-icon>search</mat-icon>
+          Search
 
-      </button>
+        </button>
 
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="clearFilters()">
 
-      <!-- Clear -->
-      <button
-        mat-stroked-button
-        type="button"
-        (click)="clearFilters()">
+          <mat-icon>restart_alt</mat-icon>
+          Clear
 
-        Clear
+        </button>
 
-      </button>
+      </div>
 
     </div>
 
@@ -145,18 +167,18 @@
 
     <mat-card class="error-card">
 
-      <mat-icon>
-        error_outline
-      </mat-icon>
+      <div class="error-icon">
+        <mat-icon>error_outline</mat-icon>
+      </div>
 
-      <div>
-        <strong>
-          Unable to load tickets
-        </strong>
+      <div class="error-content">
+
+        <strong>Unable to load tickets</strong>
 
         <p>
           {{ errorMessage }}
         </p>
+
       </div>
 
     </mat-card>
@@ -169,11 +191,12 @@
 
     <div class="loading-container">
 
-      <mat-spinner diameter="40"></mat-spinner>
+      <mat-spinner diameter="36"></mat-spinner>
 
-      <span>
-        Loading tickets...
-      </span>
+      <div>
+        <strong>Loading tickets</strong>
+        <span>Please wait while we retrieve your tickets.</span>
+      </div>
 
     </div>
 
@@ -184,6 +207,33 @@
   @if (!isLoading && !errorMessage) {
 
     <mat-card class="table-card">
+
+      <!-- Table Header -->
+      <div class="table-header">
+
+        <div>
+          <strong>All Tickets</strong>
+
+          <span>
+            @if (totalCount > 0) {
+              {{ totalCount }} total
+            } @else {
+              No tickets
+            }
+          </span>
+        </div>
+
+        @if (totalCount > 0) {
+
+          <div class="table-meta">
+            <mat-icon>sync</mat-icon>
+            Live updates enabled
+          </div>
+
+        }
+
+      </div>
+
 
       @if (tickets.length > 0) {
 
@@ -196,71 +246,60 @@
               <tr>
 
                 <th
-                  class="sortable"
+                  class="sortable title-column"
                   (click)="changeSort('title')">
 
-                  <span>
-                    Title
-                  </span>
+                  <span>Ticket</span>
 
                   @if (sortBy === 'title') {
-
                     <mat-icon>
-                      {{ sortDescending ? 'arrow_downward' : 'arrow_upward' }}
+                      {{ sortDescending
+                        ? 'arrow_downward'
+                        : 'arrow_upward' }}
                     </mat-icon>
-
                   }
 
                 </th>
-
 
                 <th>
                   Status
                 </th>
 
-
                 <th>
                   Priority
                 </th>
-
 
                 <th
                   class="sortable"
                   (click)="changeSort('createdAt')">
 
-                  <span>
-                    Created
-                  </span>
+                  <span>Created</span>
 
                   @if (sortBy === 'createdAt') {
-
                     <mat-icon>
-                      {{ sortDescending ? 'arrow_downward' : 'arrow_upward' }}
+                      {{ sortDescending
+                        ? 'arrow_downward'
+                        : 'arrow_upward' }}
                     </mat-icon>
-
                   }
 
                 </th>
-
 
                 <th
                   class="sortable"
                   (click)="changeSort('updatedAt')">
 
-                  <span>
-                    Updated
-                  </span>
+                  <span>Last Updated</span>
 
                   @if (sortBy === 'updatedAt') {
-
                     <mat-icon>
-                      {{ sortDescending ? 'arrow_downward' : 'arrow_upward' }}
+                      {{ sortDescending
+                        ? 'arrow_downward'
+                        : 'arrow_upward' }}
                     </mat-icon>
-
                   }
 
                 </th>
-
 
                 <th class="actions-column">
                   Actions
@@ -280,18 +319,28 @@
 
                 <tr>
 
-                  <!-- Title -->
+                  <!-- Ticket -->
                   <td>
 
                     <div class="ticket-title">
 
-                      <strong>
-                        {{ ticket.title }}
-                      </strong>
+                      <div class="ticket-icon">
+                        <mat-icon>
+                          confirmation_number
+                        </mat-icon>
+                      </div>
 
-                      <span>
-                        {{ ticket.id }}
-                      </span>
+                      <div class="ticket-info">
+
+                        <strong>
+                          {{ ticket.title }}
+                        </strong>
+
+                        <span>
+                          #{{ ticket.id }}
+                        </span>
+
+                      </div>
 
                     </div>
 
@@ -305,6 +354,8 @@
                       class="badge"
                       [class]="getStatusClass(ticket.status)">
 
+                      <span class="badge-dot"></span>
+
                       {{ getStatusLabel(ticket.status) }}
 
                     </span>
@@ -316,7 +367,7 @@
                   <td>
 
                     <span
-                      class="badge"
+                      class="badge priority-badge"
                       [class]="getPriorityClass(ticket.priority)">
 
                       {{ getPriorityLabel(ticket.priority) }}
@@ -329,17 +380,17 @@
                   <!-- Created -->
                   <td>
 
-                    <span class="date">
+                    <div class="date-cell">
 
-                      {{ ticket.createdAtUtc | date:'MMM d, y' }}
+                      <span>
+                        {{ ticket.createdAtUtc | date:'MMM d, y' }}
+                      </span>
 
-                    </span>
+                      <small>
+                        {{ ticket.createdAtUtc | date:'HH:mm' }}
+                      </small>
 
-                    <small>
-
-                      {{ ticket.createdAtUtc | date:'HH:mm' }}
-
-                    </small>
+                    </div>
 
                   </td>
 
@@ -349,22 +400,22 @@
 
                     @if (ticket.updatedAtUtc) {
 
-                      <span class="date">
+                      <div class="date-cell">
 
-                        {{ ticket.updatedAtUtc | date:'MMM d, y' }}
+                        <span>
+                          {{ ticket.updatedAtUtc | date:'MMM d, y' }}
+                        </span>
 
-                      </span>
+                        <small>
+                          {{ ticket.updatedAtUtc | date:'HH:mm' }}
+                        </small>
 
-                      <small>
-
-                        {{ ticket.updatedAtUtc | date:'HH:mm' }}
-
-                      </small>
+                      </div>
 
                     } @else {
 
                       <span class="muted">
-                        Never
+                        Never updated
                       </span>
 
                     }
@@ -375,17 +426,17 @@
                   <!-- Actions -->
                   <td class="actions-column">
 
-                   <button
-  mat-icon-button
-  type="button"
-  matTooltip="View ticket"
-  [routerLink]="['/tickets', ticket.id]">
+                    <button
+                      mat-icon-button
+                      type="button"
+                      matTooltip="View ticket"
+                      [routerLink]="['/tickets', ticket.id]">
 
-  <mat-icon>
-    visibility
-  </mat-icon>
+                      <mat-icon>
+                        arrow_forward
+                      </mat-icon>
 
-</button>
+                    </button>
 
                   </td>
 
@@ -405,12 +456,21 @@
 
           <div class="pagination-info">
 
-            Showing
-            <strong>{{ firstItemIndex }}</strong>
-            -
-            <strong>{{ lastItemIndex }}</strong>
-            of
-            <strong>{{ totalCount }}</strong>
+            <span class="pagination-label">
+              Showing
+            </span>
+
+            <strong>
+              {{ firstItemIndex }}–{{ lastItemIndex }}
+            </strong>
+
+            <span class="pagination-label">
+              of
+            </span>
+
+            <strong>
+              {{ totalCount }}
+            </strong>
 
           </div>
 
@@ -471,9 +531,11 @@
         <!-- Empty State -->
         <div class="empty-state">
 
-          <mat-icon>
-            confirmation_number
-          </mat-icon>
+          <div class="empty-icon">
+            <mat-icon>
+              confirmation_number
+            </mat-icon>
+          </div>
 
           <h3>
             No tickets found
@@ -488,6 +550,7 @@
             type="button"
             (click)="clearFilters()">
 
+            <mat-icon>restart_alt</mat-icon>
             Clear Filters
 
           </button>

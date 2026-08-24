@@ -34,17 +34,10 @@ services.AddHttpContextAccessor();
         services.AddScoped<ICommentRepository, CommentRepository>();
         services.AddScoped<ITimeEntryRepository, TimeEntryRepository>();
 services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-services.AddScoped<
-    ICurrentUserService,
-    CurrentUserService>();
-services.AddScoped<
-    ITicketActivityRepository,
-    TicketActivityRepository>();
-services.AddScoped<
-    IDashboardRepository,
-    DashboardRepository>();
-        services.Configure<JwtOptions>(
-            configuration.GetSection(JwtOptions.SectionName));
+services.AddScoped<ICurrentUserService,CurrentUserService>();
+services.AddScoped<ITicketActivityRepository,TicketActivityRepository>();
+services.AddScoped<IDashboardRepository,DashboardRepository>();
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
 
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IAccessTokenGenerator, JwtAccessTokenGenerator>();
